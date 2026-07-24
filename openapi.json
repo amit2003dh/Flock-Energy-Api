@@ -1,0 +1,132 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Flock Energy - Urja Meter Ops API",
+    "description": "Clean, modern REST API proxy service built over the legacy Urja Meter Ops portal.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Engineering Team",
+      "email": "engineering@flockenergy.tech"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Local API Server"
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "summary": "Authenticate with Urja Meter Ops portal",
+        "description": "Establishes a session with the legacy Urja portal using credentials.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "example": "operator@urja.local" },
+                  "password": { "type": "string", "example": "urja-ops-2026" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authentication successful"
+          },
+          "401": {
+            "description": "Authentication failed"
+          }
+        }
+      }
+    },
+    "/auth/status": {
+      "get": {
+        "summary": "Check session status",
+        "responses": {
+          "200": { "description": "Session status" }
+        }
+      }
+    },
+    "/meters": {
+      "get": {
+        "summary": "List & search smart meters",
+        "parameters": [
+          { "name": "q", "in": "query", "description": "Search query by meter ID or serial", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "description": "Page number", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "List of meters" }
+        }
+      }
+    },
+    "/meters/export/bulk": {
+      "get": {
+        "summary": "High-performance bulk export of all meters",
+        "description": "Uses HMAC-SHA256 signed request to export complete meter attributes and hierarchy.",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Bulk meter dataset with network hierarchy" }
+        }
+      }
+    },
+    "/meters/{id}": {
+      "get": {
+        "summary": "Get smart meter details",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "J100000" }
+        ],
+        "responses": {
+          "200": { "description": "Meter detail object" }
+        }
+      }
+    },
+    "/meters/{id}/location": {
+      "get": {
+        "summary": "Get smart meter geographic coordinates",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "J100000" }
+        ],
+        "responses": {
+          "200": { "description": "Latitude and longitude object" }
+        }
+      }
+    },
+    "/meters/{id}/consumption": {
+      "get": {
+        "summary": "Get meter energy consumption history",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "J100000" }
+        ],
+        "responses": {
+          "200": { "description": "Array of energy readings (kWh, kVAh, Voltage)" }
+        }
+      }
+    },
+    "/transformers": {
+      "get": {
+        "summary": "List distribution transformers",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "List of transformers" }
+        }
+      }
+    },
+    "/hierarchy": {
+      "get": {
+        "summary": "Get reconstructed electricity network hierarchy tree",
+        "responses": {
+          "200": { "description": "Nested tree of Zone -> Circle -> Division -> Subdivision -> Substation -> Feeder -> DT -> Meters" }
+        }
+      }
+    }
+  }
+}
